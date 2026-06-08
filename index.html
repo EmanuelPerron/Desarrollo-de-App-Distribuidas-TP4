@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clima en Concepción del Uruguay</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Clima Actual en Concepción del Uruguay</h1>
+    </header>
+    <main id="weather-container">
+        <!-- Las tarjetas del clima se generarán aquí -->
+    </main>
+    <script>
+        const apiUrl = 'https://api.openweathermap.org/data/2.5/weather?q=Concepcion%20del%20Uruguay,AR&appid=947954dd74c6cac6d56f8982b500306a&units=metric&lang=es';
+
+        async function fetchWeather() {
+            try {
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error('Error al obtener los datos del clima');
+                }
+                const data = await response.json();
+                console.log(data);
+                renderWeather(data);
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('weather-container').innerHTML = '<p>Error al cargar el clima. Inténtalo de nuevo más tarde.</p>';
+            }
+        }
+
+        function renderWeather(data) {
+            const container = document.getElementById('weather-container');
+            container.innerHTML = '';
+
+            // Crear tarjetas para diferentes variables
+            const weatherCards = [
+                { title: 'Temperatura', value: `${data.main.temp}°C`, icon: '🌡️' },
+                { title: 'Humedad', value: `${data.main.humidity}%`, icon: '💧' },
+                { title: 'Viento', value: `${data.wind.speed} m/s`, icon: '💨' },
+                { title: 'Presión', value: `${data.main.pressure} hPa`, icon: '📊' }
+            ];
+
+            weatherCards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'weather-card';
+                cardElement.innerHTML = `
+                    <div class="card-icon">${card.icon}</div>
+                    <h3>${card.title}</h3>
+                    <p>${card.value}</p>
+                `;
+                container.appendChild(cardElement);
+            });
+        }
+
+        // Cargar el clima al cargar la página
+        window.onload = fetchWeather;
+    </script>
+</body>
+</html>
